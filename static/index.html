@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DebatBot</title>
+  <meta name="description" content="Deux agents IA locaux débattent, un arbitre fait la synthèse.">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)">
+  <!-- PWA / iOS : installable via Partager → Sur l'écran d'accueil -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DebatBot">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="DebatBot, accueil">
+        <span class="brand-mark" aria-hidden="true"><i class="dot-a"></i><i class="dot-b"></i></span>
+        DebatBot
+      </a>
+      <div class="topbar-meta">
+        <span id="model-chip" class="chip" title="Modèle local"></span>
+        <span id="health" class="health" title="État d'Ollama"><i></i><span>Ollama…</span></span>
+        <button id="btn-new" class="btn btn-ghost" type="button" hidden>Nouveau débat</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ Configuration ═══════════════════════════ -->
+  <main id="setup" class="setup">
+    <div class="setup-intro">
+      <p class="eyebrow">Débat contradictoire multi-agent · 100 % local</p>
+      <h1>Deux agents s'affrontent,<br>un arbitre fait la part des choses.</h1>
+      <p class="lede">Propose un sujet : le système construit deux positions argumentées, fait débattre deux personas
+        tour par tour, puis l'arbitre résume les meilleurs arguments et signale les sophismes.</p>
+    </div>
+
+    <div id="offline-banner" class="banner banner-bad" hidden>
+      <strong>DebatBot est injoignable.</strong> Le PC est-il allumé, connecté à Tailscale, et le serveur lancé ?
+      <button class="btn btn-sm" type="button" id="btn-retry">Réessayer</button>
+    </div>
+    <div id="health-banner" class="banner banner-warn" hidden></div>
+    <section id="running-card" class="running-card" hidden></section>
+
+    <form id="setup-form" class="setup-card" autocomplete="off">
+      <label class="field">
+        <span class="field-label">Sujet du débat</span>
+        <textarea id="topic" name="topic" rows="2" maxlength="500" required
+          placeholder="Ex. : faut-il réguler l'IA générative ?"></textarea>
+      </label>
+      <div class="examples" id="examples" aria-label="Exemples de sujets"></div>
+
+      <div class="grid-settings">
+        <label class="field">
+          <span class="field-label">Tours <output id="rounds-out">4</output></span>
+          <input id="rounds" name="rounds" type="range" min="1" max="8" value="4">
+          <span class="field-hint">1 tour = une intervention de chaque camp</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Ton des personas</span>
+          <select id="tone" name="tone"></select>
+          <span class="field-hint" id="tone-hint"></span>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field-label">Déroulement</legend>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="mode" value="auto" checked><span>Automatique</span></label>
+            <label><input type="radio" name="mode" value="step"><span>Pas à pas</span></label>
+          </div>
+          <span class="field-hint">Tu peux intervenir dans les deux modes</span>
+        </fieldset>
+
+        <label class="field">
+          <span class="field-label">Points d'étape de l'arbitre</span>
+          <select id="checkpoint_every" name="checkpoint_every">
+            <option value="0">Désactivés</option>
+            <option value="1">Après chaque tour</option>
+            <option value="2">Tous les 2 tours</option>
+            <option value="3">Tous les 3 tours</option>
+          </select>
+        </label>
+      </div>
+
+      <details class="advanced">
+        <summary>Options avancées</summary>
+        <div class="grid-settings">
+          <label class="field">
+            <span class="field-label">Ton du camp A</span>
+            <select id="tone_a" name="tone_a"><option value="">Même ton</option></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Ton du camp B</span>
+            <select id="tone_b" name="tone_b"><option value="">Même ton</option></select>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="closing_statements" checked> Conclusions finales de chaque camp</label>
+          <label class="check"><input type="checkbox" id="review_positions"> Valider les positions avant de lancer</label>
+          <label class="check"><input type="checkbox" id="verdict"> Verdict tranché de l'arbitre</label>
+        </div>
+      </details>
+
+      <div class="setup-actions">
+        <button class="btn btn-primary btn-lg" type="submit" id="btn-launch">Lancer le débat</button>
+        <span class="field-hint" id="launch-hint"></span>
+      </div>
+    </form>
+
+    <section class="history" id="recent" hidden>
+      <h2>Débats de cette session</h2>
+      <ul class="history-list" id="recent-list"></ul>
+    </section>
+    <section class="history" id="archives" hidden>
+      <h2>Archives</h2>
+      <ul class="history-list" id="archive-list"></ul>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════ Débat en direct ═══════════════════════════ -->
+  <div id="debate" class="debate-layout" hidden>
+    <div class="debate-main">
+      <header class="debate-head">
+        <p class="eyebrow" id="phase-line"><span id="phase-label">—</span>
+          <span id="link-status" class="link-status" hidden>Reconnexion…</span></p>
+        <h1 id="debate-title"></h1>
+        <p class="crux" id="crux" hidden></p>
+        <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      </header>
+
+      <div id="positions"></div>
+      <div id="review" class="review" hidden>
+        <p>Les positions te conviennent ?</p>
+        <div class="row">
+          <button class="btn btn-ghost" type="button" data-cmd="regenerate_positions">Régénérer les positions</button>
+          <button class="btn btn-primary" type="button" data-cmd="start">Lancer le débat</button>
+        </div>
+      </div>
+
+      <div id="timeline" class="timeline" aria-live="polite"></div>
+      <div id="activity-line" class="activity-line" hidden><span class="spinner" aria-hidden="true"></span><span></span></div>
+      <div id="end-card" class="end-card" hidden></div>
+    </div>
+
+    <aside class="side" id="side">
+      <section class="side-card">
+        <h2>Contexte du modèle</h2>
+        <div class="gauge"><div id="ctx-bar"></div></div>
+        <p class="side-meta" id="ctx-text">—</p>
+        <p class="side-meta" id="mem-text"></p>
+      </section>
+      <section class="side-card">
+        <h2>Résumé progressif</h2>
+        <div id="summary" class="side-summary md"><p class="muted">Aucun résumé pour l'instant : tout l'historique tient dans la fenêtre.</p></div>
+      </section>
+      <section class="side-card">
+        <h2>Registre des arguments</h2>
+        <div id="ledger"><p class="muted">Rempli par l'analyste après chaque intervention.</p></div>
+      </section>
+      <section class="side-card">
+        <h2>Garde-fous</h2>
+        <div id="alerts"><p class="muted">Aucune alerte.</p></div>
+      </section>
+    </aside>
+
+    <footer class="controls" id="controls">
+      <div class="controls-inner">
+        <div class="controls-row">
+          <button class="btn" type="button" id="btn-pause">⏸ Pause</button>
+          <button class="btn btn-primary" type="button" id="btn-next" data-cmd="next" hidden>Suivant ⏭</button>
+          <div class="segmented segmented-sm" role="radiogroup" aria-label="Mode">
+            <label><input type="radio" name="live-mode" value="auto"><span>Auto</span></label>
+            <label><input type="radio" name="live-mode" value="step"><span>Pas à pas</span></label>
+          </div>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn btn-ghost" type="button" data-cmd="checkpoint" title="Demander un point d'étape à l'arbitre">⚖ Point d'étape</button>
+          <button class="btn btn-ghost" type="button" data-cmd="add_round" title="Ajouter un tour">＋1 tour</button>
+          <button class="btn btn-ghost" type="button" data-cmd="finish" title="Terminer le tour en cours puis conclure">Conclure</button>
+          <label class="check check-inline"><input type="checkbox" id="live-verdict"> Verdict</label>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" data-cmd="stop">⏹ Arrêter</button>
+        </div>
+        <form class="controls-row ask-row" id="ask-form">
+          <select id="ask-target" aria-label="Destinataire">
+            <option value="both">Question aux deux camps</option>
+            <option value="A">Question au camp A</option>
+            <option value="B">Question au camp B</option>
+            <option value="arbiter">Question à l'arbitre</option>
+            <option value="interject">Remarque de modération</option>
+          </select>
+          <input id="ask-text" type="text" maxlength="1000" placeholder="Intervenir : poser une question, recadrer le débat…">
+          <button class="btn btn-primary" type="submit">Envoyer</button>
+        </form>
+        <p class="controls-note" id="queue-note" hidden></p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/static/render.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

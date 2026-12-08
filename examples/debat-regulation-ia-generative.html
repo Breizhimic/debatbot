@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Débat — Faut-il réguler l'IA générative ?</title>
+<style>/* DebatBot — styles partagés (interface en direct + export HTML) */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #efece5;
+  --border: #e1ddd3;
+  --text: #1e1d1a;
+  --muted: #6d695f;
+  --a: #2f5fd0;
+  --a-soft: #e9effc;
+  --a-line: #c6d5f5;
+  --b: #bf540f;
+  --b-soft: #fbefe5;
+  --b-line: #f0cfb5;
+  --arb: #6a42b8;
+  --arb-soft: #f2edfb;
+  --arb-line: #d8caf0;
+  --warn: #9a6a0b;
+  --warn-soft: #fcf2da;
+  --danger: #b8322a;
+  --ok: #2f8a4c;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(30, 29, 26, .05), 0 4px 16px rgba(30, 29, 26, .04);
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-read: "Iowan Old Style", "Palatino Linotype", Palatino, Cambria, Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151513;
+    --surface: #1e1d1b;
+    --surface-2: #282723;
+    --border: #36342f;
+    --text: #ecebe6;
+    --muted: #a29e93;
+    --a: #86a8ff;
+    --a-soft: #1c2438;
+    --a-line: #2f3d62;
+    --b: #f29a5f;
+    --b-soft: #33231a;
+    --b-line: #5a3a26;
+    --arb: #b99ef2;
+    --arb-soft: #251f33;
+    --arb-line: #43365e;
+    --warn: #e5b85c;
+    --warn-soft: #342a15;
+    --danger: #f07a70;
+    --ok: #6cc98b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--font-ui);
+}
+[hidden] { display: none !important; }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--a); }
+code { font: .88em ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--surface-2); padding: .1em .35em; border-radius: 5px; word-break: break-all; }
+.muted { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ── Boutons & champs ─────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+  padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; text-decoration: none; color: var(--text);
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn-primary:hover:not(:disabled) { background: var(--text); opacity: .88; }
+.btn-ghost { background: transparent; }
+.btn-danger { color: var(--danger); }
+.btn-lg { padding: 11px 22px; font-size: 15px; border-radius: 11px; }
+.btn.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 18%, transparent); } }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.field-label { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; padding: 0; }
+.field-hint { font-size: 12px; color: var(--muted); }
+textarea, input[type="text"], select {
+  width: 100%; border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+  padding: 9px 11px; outline: none; min-width: 0;
+}
+textarea:focus, input[type="text"]:focus, select:focus { border-color: var(--text); }
+textarea { resize: vertical; font-size: 18px; font-family: var(--font-read); line-height: 1.4; }
+input[type="range"] { width: 100%; accent-color: var(--text); }
+output { font-variant-numeric: tabular-nums; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--text); width: 16px; height: 16px; }
+.check-inline { font-size: 13px; white-space: nowrap; }
+
+.segmented { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span { display: block; padding: 6px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.segmented input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+.segmented input:focus-visible + span { outline: 2px solid var(--text); }
+.segmented-sm span { padding: 4px 10px; font-size: 13px; }
+
+/* ── Barre du haut ────────────────────────────────────────────────────────── */
+.topbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand-mark { position: relative; width: 26px; height: 18px; }
+.brand-mark i { position: absolute; top: 0; width: 18px; height: 18px; border-radius: 50%; }
+.brand-mark .dot-a { left: 0; background: var(--a); }
+.brand-mark .dot-b { right: 0; background: var(--b); mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { .brand-mark .dot-b { mix-blend-mode: screen; } }
+.topbar-meta { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.chip { font: 12px ui-monospace, Consolas, monospace; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.health { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.health i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.health-ok i { background: var(--ok); }
+.health-bad i { background: var(--danger); }
+.health-bad { color: var(--danger); }
+
+/* ── Écran de configuration ───────────────────────────────────────────────── */
+.setup { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+.setup-intro h1 { font-family: var(--font-read); font-weight: 500; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.01em; margin-bottom: 14px; }
+.lede { color: var(--muted); font-size: 16px; max-width: 640px; margin: 0 0 28px; }
+.setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 18px; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -8px; }
+.example { border: 1px dashed var(--border); background: transparent; border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.example:hover { color: var(--text); border-color: var(--text); }
+.grid-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
+.advanced { border-top: 1px solid var(--border); padding-top: 14px; }
+.advanced summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+.advanced[open] summary { margin-bottom: 14px; }
+.checks { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; }
+.setup-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 14px; }
+.banner-warn { background: var(--warn-soft); color: var(--warn); }
+
+/* ── Mise en page du débat ────────────────────────────────────────────────── */
+.debate-layout {
+  max-width: 1320px; margin: 0 auto; padding: 28px 20px 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start;
+}
+.debate-main { min-width: 0; }
+.debate-head { margin-bottom: 20px; }
+.debate-head h1 { font-family: var(--font-read); font-weight: 500; font-size: clamp(24px, 3.6vw, 34px); letter-spacing: -.01em; }
+.crux { margin: 10px 0 0; color: var(--muted); font-size: 15px; max-width: 760px; }
+.crux strong { color: var(--text); font-weight: 600; }
+.progress { height: 3px; background: var(--border); border-radius: 3px; margin-top: 16px; overflow: hidden; }
+.progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--a), var(--arb), var(--b)); transition: width .6s ease; }
+.phase-done { color: var(--ok); }
+.phase-error, .phase-stopped { color: var(--danger); }
+
+/* Positions */
+.positions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.pos-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--camp); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+.side-A { --camp: var(--a); --camp-soft: var(--a-soft); --camp-line: var(--a-line); }
+.side-B { --camp: var(--b); --camp-soft: var(--b-soft); --camp-line: var(--b-line); }
+.pos-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pos-id { min-width: 0; }
+.pos-name { font-weight: 650; }
+.pos-role { font-size: 13px; color: var(--muted); }
+.pos-camp { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--camp); white-space: nowrap; }
+.pos-label { font-size: 13px; font-weight: 600; color: var(--camp); margin-bottom: 4px; }
+.pos-thesis { font-family: var(--font-read); font-size: 16px; margin: 0 0 8px; }
+.pos-card details { font-size: 14px; color: var(--muted); }
+.pos-card summary { cursor: pointer; font-size: 13px; }
+.pos-card details p, .pos-card details ul { margin: 8px 0; }
+.pos-card details strong { color: var(--text); }
+.skeleton { min-height: 150px; }
+.sk { height: 12px; border-radius: 6px; background: var(--surface-2); margin: 12px 0; animation: shimmer 1.4s ease-in-out infinite; }
+.sk-title { height: 18px; width: 55%; }
+.sk-short { width: 70%; }
+@keyframes shimmer { 50% { opacity: .45; } }
+
+.review { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin: 12px 0; }
+.review p { margin: 0; font-weight: 600; }
+
+.avatar {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: var(--camp); background: var(--camp-soft); border: 1px solid var(--camp-line);
+}
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 14px; padding: 12px 0 8px; }
+.round-sep { display: flex; align-items: center; gap: 12px; margin: 14px 0 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.round-sep::before, .round-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.turn-speech { display: flex; gap: 10px; align-items: flex-start; max-width: 88%; }
+.turn-speech.side-B { flex-direction: row-reverse; align-self: flex-end; }
+.bubble { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px 12px; min-width: 0; box-shadow: var(--shadow); }
+.side-A .bubble { border-top-left-radius: 4px; border-left: 3px solid var(--camp); }
+.side-B .bubble { border-top-right-radius: 4px; border-right: 3px solid var(--camp); }
+.turn-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.turn-head .who { font-weight: 650; font-size: 14px; }
+.turn-speech .who { color: var(--camp); }
+.turn-head .kind { font-size: 12px; color: var(--muted); text-transform: lowercase; }
+.turn-head .stats { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.body { font-family: var(--font-read); font-size: 16.5px; line-height: 1.62; overflow-wrap: anywhere; }
+.body p { margin: 0 0 .7em; }
+.body p:last-child { margin-bottom: 0; }
+.is-streaming .body { white-space: pre-wrap; }
+.is-streaming .body::after { content: ""; display: inline-block; width: .5em; height: 1em; margin-left: 2px; vertical-align: -.12em; background: currentColor; opacity: .6; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.activity { font: 12px var(--font-ui); color: var(--muted); }
+.activity:not(:empty) { margin-top: 8px; }
+.activity-reset { color: var(--warn); }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.flags:not(:empty) { margin-top: 10px; }
+.flag { font: 12px var(--font-ui); padding: 2px 8px; border-radius: 999px; cursor: help; }
+.flag-warn { background: var(--warn-soft); color: var(--warn); }
+.flag-info { background: var(--surface-2); color: var(--muted); }
+.flag-fallacy { background: var(--arb-soft); color: var(--arb); }
+.cancelled { color: var(--muted); font-style: italic; }
+
+.turn-mod { align-self: center; max-width: min(640px, 92%); }
+.mod-bubble { background: var(--surface-2); border-radius: 12px; padding: 10px 16px; text-align: center; }
+.mod-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mod-text { font-family: var(--font-read); font-size: 16px; margin-top: 2px; }
+
+.turn-arbiter, .turn-synthesis { background: var(--arb-soft); border: 1px solid var(--arb-line); border-radius: var(--radius); padding: 14px 20px; }
+.turn-arbiter .who, .turn-synthesis .who { color: var(--arb); }
+.arb-mark { color: var(--arb); font-size: 16px; }
+.turn-arbiter .body { font-size: 15.5px; }
+.turn-synthesis { background: var(--surface); border: 1px solid var(--arb-line); border-top: 4px solid var(--arb); padding: 22px 26px; box-shadow: var(--shadow); }
+.turn-synthesis .turn-head .who { font-size: 16px; }
+
+.md h2, .md h3, .md h4 { font-family: var(--font-ui); margin: 1.3em 0 .5em; }
+.md h2 { font-size: 20px; }
+.md h3 { font-size: 17px; }
+.md h4 { font-size: 15px; }
+.md > :first-child { margin-top: 0; }
+.md ul, .md ol { margin: 0 0 .8em; padding-left: 1.3em; }
+.md li { margin: .25em 0; }
+.md blockquote { margin: 0 0 .8em; padding-left: 12px; border-left: 3px solid var(--border); color: var(--muted); }
+.md hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1em; }
+.md table { border-collapse: collapse; font: 14px/1.45 var(--font-ui); min-width: 520px; width: 100%; }
+.md th, .md td { border-bottom: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+.md th { font-weight: 650; background: var(--surface-2); }
+
+.activity-line { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); padding: 8px 2px 20px; }
+.activity-line.is-waiting { color: var(--text); font-weight: 500; }
+.activity-line.is-waiting .spinner { animation: none; border-color: var(--text); }
+.spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--text); animation: spin .9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.end-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 18px 0 40px; display: flex; flex-direction: column; gap: 10px; }
+.end-title { margin: 0; font-weight: 650; font-size: 16px; }
+.end-ok .end-title { color: var(--ok); }
+.end-bad .end-title { color: var(--danger); }
+
+/* Panneau latéral */
+.side { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 200px); overflow-y: auto; padding-bottom: 12px; }
+.side-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.side-card h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.side-meta { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+.gauge { height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.gauge div { height: 100%; width: 0; background: var(--ok); transition: width .5s ease; }
+.gauge div.warm { background: var(--warn); }
+.gauge div.hot { background: var(--danger); }
+.side-summary { font-size: 13.5px; max-height: 260px; overflow-y: auto; }
+.side-summary p { margin: 0 0 .5em; }
+.ledger h3 { font-size: 13px; color: var(--camp); margin: 0 0 4px; }
+.ledger ul { margin: 0 0 12px; padding-left: 1.1em; font-size: 13px; }
+.ledger li { margin: 3px 0; }
+.alerts { list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+.alerts li { padding-left: 10px; border-left: 3px solid var(--border); }
+.alerts .alert-warn { border-color: var(--warn); }
+.alerts .alert-fallacy { border-color: var(--arb); }
+
+/* Barre de commandes */
+.controls { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 15; margin: 0 -20px; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--border); }
+.controls-inner { max-width: 1320px; margin: 0 auto; padding: 10px 20px 12px; display: flex; flex-direction: column; gap: 8px; }
+.controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .sep { width: 1px; height: 22px; background: var(--border); }
+.controls .spacer { flex: 1; }
+.ask-row select { width: auto; max-width: 240px; flex: none; }
+.ask-row input { flex: 1; min-width: 180px; }
+.controls-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+.toast { position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+.toast-error { background: var(--danger); color: #fff; }
+
+@media (max-width: 1080px) {
+  .debate-layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; order: 2; }
+  .controls { order: 3; }
+}
+@media (max-width: 640px) {
+  .setup { padding-top: 28px; }
+  .setup-card { padding: 18px; }
+  .turn-speech { max-width: 100%; }
+  .turn-speech .avatar { display: none; }
+  .turn-synthesis { padding: 18px 16px; }
+  .controls .sep, .controls .spacer { display: none; }
+  .controls-inner { padding: 8px 16px 10px; gap: 6px; }
+  .controls .btn { padding: 5px 9px; font-size: 13px; }
+  .ask-row select { max-width: 100%; flex: 1 1 100%; }
+  .chip { display: none; }
+}
+
+/* Export autonome */
+.export-page { padding: 0 16px; }
+.export-main { max-width: 920px; margin: 0 auto; padding: 40px 0 60px; }
+.export-head { margin-bottom: 24px; }
+.export-head h1 { font-family: var(--font-read); font-weight: 500; font-size: clamp(26px, 4vw, 38px); }
+.topic-origin, .meta { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.annex { margin-top: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+.annex summary { cursor: pointer; font-weight: 600; }
+.annex h4 { margin: 14px 0 6px; }
+@media print {
+  .export-page { background: #fff; }
+  .turn-speech { max-width: 100%; break-inside: avoid; }
+}
+</style>
+</head>
+<body class="export-page">
+<main id="export-root" class="export-main"></main>
+<script>/* DebatBot — rendu partagé entre l'interface en direct et l'export HTML autonome. */
+(function (global) {
+  "use strict";
+
+  const KIND = {
+    opening: "Ouverture", reply: "Première réponse", rebuttal: "Réplique", closing: "Conclusion",
+    answer: "Réponse au modérateur", question: "Question du modérateur", interjection: "Remarque du modérateur",
+    checkpoint: "Point d'étape", arbiter_answer: "Réponse de l'arbitre", synthesis: "Synthèse finale",
+  };
+  const DEBATE_KINDS = new Set(["opening", "reply", "rebuttal"]);
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ── Markdown minimal (titres, gras/italique, listes, tableaux, citations) ──
+  function inline(s) {
+    return s
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+  }
+  const LIST_RE = /^\s*([-*+•]|\d+[.)])\s+/;
+  const isTableSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || "");
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => inline(c.trim()));
+
+  function blocks(lines) {
+    let html = "";
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      let m;
+      if (!line.trim()) { i++; continue; }
+      if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+        const lvl = Math.min(6, m[1].length + 1);
+        html += `<h${lvl}>${inline(m[2])}</h${lvl}>`;
+        i++; continue;
+      }
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { html += "<hr>"; i++; continue; }
+      if (line.includes("|") && isTableSep(lines[i + 1])) {
+        const head = cells(line);
+        i += 2;
+        let rows = "";
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+          rows += "<tr>" + cells(lines[i]).map((c) => `<td>${c}</td>`).join("") + "</tr>";
+          i++;
+        }
+        html += `<div class="table-wrap"><table><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        continue;
+      }
+      if (/^&gt;\s?/.test(line)) {
+        const quoted = [];
+        while (i < lines.length && /^&gt;\s?/.test(lines[i])) { quoted.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
+        html += `<blockquote>${blocks(quoted)}</blockquote>`;
+        continue;
+      }
+      if (LIST_RE.test(line)) {
+        const ordered = /^\s*\d+[.)]\s+/.test(line);
+        const items = [];
+        while (i < lines.length && LIST_RE.test(lines[i])) {
+          let item = lines[i].replace(LIST_RE, "");
+          i++;
+          while (i < lines.length && lines[i].trim() && !LIST_RE.test(lines[i]) && /^\s{2,}/.test(lines[i])) {
+            item += " " + lines[i].trim();
+            i++;
+          }
+          items.push(`<li>${inline(item)}</li>`);
+        }
+        const tag = ordered ? "ol" : "ul";
+        html += `<${tag}>${items.join("")}</${tag}>`;
+        continue;
+      }
+      const para = [line];
+      i++;
+      while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|&gt;)/.test(lines[i]) && !LIST_RE.test(lines[i])
+             && !(lines[i].includes("|") && isTableSep(lines[i + 1]))) {
+        para.push(lines[i]);
+        i++;
+      }
+      html += `<p>${inline(para.join("<br>"))}</p>`;
+    }
+    return html;
+  }
+  const md = (src) => blocks(esc(src || "").replace(/\r/g, "").split("\n"));
+
+  // ── Éléments du débat ──────────────────────────────────────────────────────
+  const initials = (name) => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+  function speakerName(turn, positions) {
+    if (turn.speaker === "A" || turn.speaker === "B") return positions?.[turn.speaker]?.name || `Camp ${turn.speaker}`;
+    return turn.speaker === "arbiter" ? "Arbitre" : "Modérateur";
+  }
+
+  function targetName(target, positions) {
+    return { A: positions?.A?.name, B: positions?.B?.name, both: "aux deux camps", arbiter: "à l'arbitre" }[target] || "";
+  }
+
+  const FLAG_ICON = { warn: "⚠", info: "ℹ", fallacy: "⚑" };
+  function flagsHTML(flags) {
+    return (flags || []).map((f) => {
+      const level = FLAG_ICON[f.level] ? f.level : "info";
+      return `<span class="flag flag-${level}" title="${esc(f.detail || "")}">${FLAG_ICON[level]} ${esc(f.label)}</span>`;
+    }).join("");
+  }
+
+  function statsText(stats) {
+    if (!stats || !stats.completion_tokens) return "";
+    return `${stats.completion_tokens} tok · ${stats.seconds}s · ${stats.tok_per_s} tok/s`;
+  }
+
+  function turnBody(turn) {
+    if (turn.status === "streaming") return esc(turn.text || "");
+    return md(turn.text || "") + (turn.status === "cancelled" ? `<p class="cancelled">(intervention interrompue)</p>` : "");
+  }
+
+  function turnHTML(turn, positions) {
+    const streaming = turn.status === "streaming" ? " is-streaming" : "";
+    if (turn.speaker === "moderator") {
+      const isQ = turn.kind === "question";
+      const to = isQ ? ` → ${esc(targetName(turn.target, positions))}` : "";
+      return `<div class="turn turn-mod" data-id="${turn.id}">
+        <div class="mod-bubble"><span class="mod-label">${isQ ? "Question du modérateur" : "Remarque du modérateur"}${to}</span>
+        <div class="mod-text">${esc(turn.text)}</div></div></div>`;
+    }
+    if (turn.speaker === "arbiter") {
+      const cls = turn.kind === "synthesis" ? "turn-synthesis" : "turn-arbiter";
+      return `<article class="turn ${cls}${streaming}" data-id="${turn.id}">
+        <header class="turn-head"><span class="arb-mark" aria-hidden="true">⚖</span><span class="who">Arbitre</span>
+        <span class="kind">${KIND[turn.kind] || turn.kind}</span><span class="stats">${statsText(turn.stats)}</span></header>
+        <div class="body md">${turnBody(turn)}</div><div class="activity"></div></article>`;
+    }
+    const name = speakerName(turn, positions);
+    return `<article class="turn turn-speech side-${turn.speaker}${streaming}" data-id="${turn.id}">
+      <div class="avatar" aria-hidden="true">${esc(initials(name))}</div>
+      <div class="bubble">
+        <header class="turn-head"><span class="who">${esc(name)}</span><span class="kind">${KIND[turn.kind] || turn.kind}</span>
+        <span class="stats">${statsText(turn.stats)}</span></header>
+        <div class="body md">${turnBody(turn)}</div>
+        <div class="flags">${flagsHTML(turn.flags)}</div>
+        <div class="activity"></div>
+      </div></article>`;
+  }
+
+  function sepKey(turn) {
+    if (DEBATE_KINDS.has(turn.kind)) return `r${turn.round}`;
+    if (turn.kind === "closing") return "closing";
+    if (turn.kind === "synthesis") return "synthesis";
+    return null;
+  }
+
+  function sepHTML(key, rounds) {
+    const label = key === "closing" ? "Conclusions" : key === "synthesis" ? "Synthèse de l'arbitre" : `Tour ${key.slice(1)}${rounds ? ` / ${rounds}` : ""}`;
+    return `<div class="round-sep" data-sep="${key}"><span>${label}</span></div>`;
+  }
+
+  function positionsHTML(p, open) {
+    if (!p) return "";
+    const card = (camp) => {
+      const c = p[camp];
+      return `<section class="pos-card side-${camp}">
+        <div class="pos-head"><div class="avatar" aria-hidden="true">${esc(initials(c.name))}</div>
+          <div class="pos-id"><div class="pos-name">${esc(c.name)}</div><div class="pos-role">${esc(c.role)}</div></div>
+          <span class="pos-camp">Camp ${camp}</span></div>
+        <div class="pos-label">${esc(c.label)}</div>
+        <p class="pos-thesis">${esc(c.thesis)}</p>
+        <details${open ? " open" : ""}><summary>Angle, points d'appui, concession</summary>
+          <p><strong>Angle :</strong> ${esc(c.angle)}</p>
+          <ul>${(c.key_points || []).map((k) => `<li>${esc(k)}</li>`).join("")}</ul>
+          <p><strong>Peut concéder :</strong> ${esc(c.concession)}</p>
+        </details></section>`;
+    };
+    return `<div class="positions-grid">${card("A")}${card("B")}</div>`;
+  }
+
+  function timelineHTML(turns, positions, rounds) {
+    let html = "";
+    let last = null;
+    for (const t of turns) {
+      const key = sepKey(t);
+      if (key && key !== last) { html += sepHTML(key, rounds); last = key; }
+      html += turnHTML(t, positions);
+    }
+    return html;
+  }
+
+  // ── Export autonome ────────────────────────────────────────────────────────
+  function renderExport(root, d) {
+    const p = d.positions || {};
+    const s = d.settings;
+    const turns = d.turns.filter((t) => t.text);
+    const toneName = (t) => ({ academique: "académique", polemique: "polémique" }[t] || t);
+    const toneA = s.tone_a || s.tone, toneB = s.tone_b || s.tone;
+    const tone = toneA === toneB ? `ton ${toneName(toneA)}` : `ton ${toneName(toneA)} (A) / ${toneName(toneB)} (B)`;
+    const meta = [d.created_at.replace("T", " "), `modèle ${d.model}`, `${s.rounds} tours`, tone];
+    if (s.checkpoint_every) meta.push(s.checkpoint_every === 1 ? "point d'étape après chaque tour" : `point d'étape tous les ${s.checkpoint_every} tours`);
+    if (s.verdict) meta.push("verdict demandé");
+    if (d.duration_s) meta.push(`durée ${Math.floor(d.duration_s / 60)} min ${String(d.duration_s % 60).padStart(2, "0")} s`);
+    const mem = d.memory || {};
+    const ledger = ["A", "B"].filter((c) => mem.ledger?.[c]?.length).map((c) =>
+      `<h4>${esc(p[c].name)}</h4><ul>${mem.ledger[c].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("");
+    const interrupted = ["stopped", "error"].includes(d.status.phase) ? `<p class="flag flag-warn">Débat interrompu</p>` : "";
+    root.innerHTML = `
+      <header class="export-head">
+        <p class="eyebrow">Débat contradictoire · DebatBot</p>
+        <h1>${esc(s.topic)}</h1>
+        ${p.reformulated_topic && p.reformulated_topic.trim() !== s.topic.trim() ? `<p class="topic-origin">Question précisée : « ${esc(p.reformulated_topic)} »</p>` : ""}
+        <p class="meta">${meta.map(esc).join(" · ")}</p>
+        ${interrupted}
+        ${p.crux ? `<p class="crux"><strong>Point de désaccord central —</strong> ${esc(p.crux)}</p>` : ""}
+      </header>
+      ${positionsHTML(p, true)}
+      <div class="timeline">${timelineHTML(turns, p, s.rounds)}</div>
+      <details class="annex"><summary>Annexe : mémoire des agents</summary>
+        <p class="meta">${mem.compressions || 0} compression(s) · ${mem.summarized_count || 0} intervention(s) repliée(s) dans le résumé</p>
+        ${mem.summary ? `<h4>Résumé progressif</h4><div class="md">${md(mem.summary)}</div>` : ""}
+        ${ledger ? `<h4 class="annex-title">Registre des arguments</h4>${ledger}` : ""}
+      </details>`;
+  }
+
+  global.DebatRender = { esc, md, KIND, initials, speakerName, targetName, flagsHTML, statsText, turnBody, turnHTML, sepKey, sepHTML, positionsHTML, timelineHTML, renderExport };
+})(window);
+</script>
+<script>DebatRender.renderExport(document.getElementById("export-root"), {"id": "a2cd29c5b8", "created_at": "2026-09-15T09:27:55", "duration_s": 430, "model": "qwen3:14b", "arbiter_model": "qwen3:14b", "settings": {"topic": "Faut-il réguler l'IA générative ?", "rounds": 4, "tone": "academique", "tone_a": null, "tone_b": null, "mode": "auto", "checkpoint_every": 2, "closing_statements": true, "verdict": false, "review_positions": false, "language": "français", "turn_words": 220, "first_speaker": "A"}, "positions": {"reformulated_topic": "Doit-on mettre en place des règles pour encadrer l'IA générative ?", "crux": "La régulation de l'IA générative doit-elle prioriser la protection des droits et la transparence, ou favoriser l'innovation et la liberté d'expression ?", "A": {"name": "Clara Moreau", "role": "Éthicienne spécialisée en technologie et justice sociale", "label": "Protection des droits et transparence", "thesis": "Il est nécessaire de réguler l'IA générative pour garantir la protection des droits fondamentaux et assurer une utilisation responsable.", "angle": "Une approche basée sur les valeurs démocratiques, la justice sociale et la responsabilité technologique.", "key_points": ["L'IA générative peut reproduire des contenus discriminatoires, offensants ou frauduleux, ce qui nécessite un encadrement éthique.", "La transparence sur l'origine et la nature des contenus générés est essentielle pour préserver la confiance dans les médias et les institutions.", "Une régulation stricte peut aider à éviter l'exploitation de données personnelles et renforcer les droits des individus."], "concession": "Une régulation excessive pourrait freiner l'innovation, mais des cadres flexibles peuvent permettre un équilibre entre protection et progrès.", "tone": "academique"}, "B": {"name": "Lucien Delacroix", "role": "Économiste expert en innovation technologique", "label": "Liberté d'innovation et expression", "thesis": "L'IA générative doit rester libre de s'épanouir technologiquement et culturellement, sans régulation prématurée.", "angle": "Une approche centrée sur la croissance économique, l'expérimentation et le droit à l'expression libre.", "key_points": ["Une régulation excessive pourrait étouffer l'innovation et retarder les bénéfices économiques et culturels potentiels de l'IA.", "La liberté d'expression et la créativité doivent être protégées, y compris dans le contexte des contenus générés par l'IA.", "Des mécanismes de responsabilité individuelle et organisationnelle peuvent remplacer une régulation trop contraignante."], "concession": "Certains risques associés à l'IA générative méritent d'être surveillés, mais la priorité doit être donnée à l'expérimentation et à l'adaptation progressive.", "tone": "academique"}, "original_topic": "Faut-il réguler l'IA générative ?"}, "turns": [{"id": 1, "speaker": "A", "kind": "opening", "round": 1, "text": "L’IA générative, bien qu’innovante, soulève des enjeux éthiques et sociaux majeurs qui ne peuvent être ignorés. En effet, cette technologie est capable de reproduire des contenus discriminatoires, offensants ou frauduleux, ce qui menace les principes de justice sociale et la dignité humaine. Une régulation est donc nécessaire pour encadrer ces risques et assurer une utilisation responsable. De plus, la transparence sur l’origine et la nature des contenus générés est essentielle pour préserver la confiance dans les médias et les institutions. Enfin, une régulation stricte peut renforcer la protection des données personnelles et mieux garantir les droits individuels face aux risques d’exploitation.\n\nL’argument le plus probable de Lucien Delacroix consistera à défendre l’innovation technologique en prétendant que toute régulation prématurée pourrait entraver la liberté d’expression et l’épanouissement créatif. Cependant, cette position néglige les conséquences potentiellement dommageables de l’absence de contrôle, notamment en matière de discrimination ou de manipulation.", "target": null, "flags": [], "stats": {"prompt_tokens": 1010, "completion_tokens": 263, "seconds": 9.1, "tok_per_s": 29.0, "truncated": false}, "retries": 0, "status": "done"}, {"id": 2, "speaker": "B", "kind": "reply", "round": 1, "text": "Clara Moreau souligne justement que l’IA générative peut reproduire des contenus discriminatoires ou offensants, ce qui pourrait nuire à la justice sociale. Cependant, cette observation néglige le fait que ces risques ne sont pas intrinsèquement liés à la technologie elle-même, mais plutôt à la manière dont celle-ci est utilisée et encadrée. Une régulation prématurée risque d’imposer des normes statiques face à une technologie en perpétuelle évolution, limitant ainsi la capacité de l’innovation à s’adapter aux défis émergents. La liberté d’expression, fondamentale dans toute société démocratique, doit être préservée, car elle permet non seulement la créativité, mais aussi la critique et l’expérimentation nécessaires pour identifier et corriger les biais.\n\nL’IA générative offre un potentiel économique et culturel considérable, à condition que les acteurs concernés s’engagent dans une responsabilité active. Plutôt qu’une régulation rigide, il serait plus efficace de favoriser des cadres flexibles qui encouragent l’expérimentation tout en incitant à la transparence et à l’éthique par le biais de normes partagées et d’initiatives volontaires.", "target": null, "flags": [], "stats": {"prompt_tokens": 1362, "completion_tokens": 295, "seconds": 10.2, "tok_per_s": 29.0, "truncated": false}, "retries": 0, "status": "done"}, {"id": 3, "speaker": "A", "kind": "rebuttal", "round": 2, "text": "Lucien Delacroix souligne que la régulation prématurée pourrait freiner l’innovation en imposant des normes statiques face à une technologie en évolution constante. Cet argument repose sur l’hypothèse selon laquelle les acteurs technologiques, par leur propre engagement éthique et responsable, suffiraient à corriger les risques associés à l’IA générative. Or, cette vision sous-estime la complexité des biais algorithmiques et leur capacité à se reproduire de manière systémique, même en l’absence de mauvaise foi. Ces biais ne relèvent pas seulement de l’utilisation erronée de la technologie, mais aussi de ses structures internes, qui peuvent amplifier des inégalités existantes.\n\nQu’en serait-il, par exemple, d’un système d’IA utilisé dans le recrutement ou la justice, où les conséquences d’un manque de régulation pourraient affecter des vies réelles et légitimer des discriminations sous couvert d’objectivité algorithmique ? La question n’est pas seulement de favoriser l’innovation, mais aussi de garantir que celle-ci ne reproduise pas des inégalités ou ne compromette pas des droits fondamentaux.", "target": null, "flags": [], "stats": {"prompt_tokens": 1851, "completion_tokens": 279, "seconds": 10.1, "tok_per_s": 27.6, "truncated": false}, "retries": 0, "status": "done"}, {"id": 4, "speaker": "moderator", "kind": "question", "round": 2, "text": "Concrètement, qui doit contrôler le respect des règles ou des engagements : un régulateur public, des auditeurs indépendants ou les entreprises elles-mêmes ?", "target": "both", "flags": [], "stats": {}, "retries": 0, "status": "done"}, {"id": 5, "speaker": "A", "kind": "answer", "round": 2, "text": "La responsabilité de contrôler le respect des règles ne peut être confiée exclusivement aux entreprises elles-mêmes, car leur intérêt économique risque de biaiser leur capacité à juger objectivement des enjeux éthiques. Un régulateur public indépendant est nécessaire pour garantir que les normes applicables soient respectées, qu’elles portent sur la transparence, la lutte contre les discriminations ou la protection des données. Les auditeurs indépendants peuvent jouer un rôle complémentaire, en assurant une surveillance extérieure et technique. Cependant, sans un cadre réglementaire clair, ces mécanismes restent fragmentés et vulnérables.\n\nCet enjeu de contrôle est au cœur du débat : une régulation efficace exige des institutions capables de veiller à l’équité sociale et à la protection des droits, sans laisser le champ libre à des algorithmes qui pourraient reproduire ou amplifier les inégalités.", "target": null, "flags": [], "stats": {"prompt_tokens": 2194, "completion_tokens": 225, "seconds": 9.1, "tok_per_s": 24.7, "truncated": false}, "retries": 0, "status": "done"}, {"id": 6, "speaker": "B", "kind": "answer", "round": 2, "text": "La responsabilité de contrôler le respect des règles doit être partagée entre les acteurs économiques, des mécanismes de transparence volontaire et un cadre légal flexible. Les entreprises, en tant que principales usines de l’innovation, doivent être encouragées à adopter des pratiques éthiques par des incitations plutôt qu’un contrôle imposé. Des auditeurs indépendants peuvent jouer un rôle d’équilibre, en offrant une surveillance extérieure sans entraver la dynamique créative. Un régulateur public n’est pas exclu, mais il devrait agir comme un catalyseur de normes partagées plutôt qu’un contrôleur centralisé.\n\nCet équilibre favorise à la fois l’innovation et la responsabilité. Imposer des règles trop rigides risquerait d’étouffer les expérimentations nécessaires pour faire évoluer l’IA générative de manière bénéfique. La liberté d’expression, la créativité et la croissance économique ne peuvent s’épanouir qu’en laissant un espace de manœuvre à l’initiative privée, encadrée par des principes communs et non par des contraintes trop lourdes.", "target": null, "flags": [], "stats": {"prompt_tokens": 2348, "completion_tokens": 275, "seconds": 11.8, "tok_per_s": 23.4, "truncated": false}, "retries": 0, "status": "done"}, {"id": 7, "speaker": "B", "kind": "rebuttal", "round": 2, "text": "Clara Moreau insiste sur l'urgence d'un cadre réglementaire pour éviter que l'IA générative ne reproduise ou n'amplifie des inégalités sociales. Cet argument repose implicitement sur l'idée que seules les institutions étatiques peuvent garantir une justice algorithmique, en supposant qu’aucune initiative privée ou associative ne serait suffisamment rigoureuse pour s’en charger. Or cette hypothèse néglige la capacité des acteurs de l’écosystème technologique à intégrer des principes éthiques par des mécanismes collaboratifs, et non par une réglementation imposée.\n\nPrenons l’exemple d’un projet de recherche ouvert sur les biais algorithmiques : il est possible de mobiliser des experts, des citoyens, des ONG et des acteurs économiques pour co-construire des outils d’évaluation des risques. Cette approche participative, qui place la responsabilité à plusieurs niveaux, permet de s’adapter plus rapidement aux évolutions technologiques tout en intégrant une dimension critique sociale. Clara Moreau, serait-elle prête à considérer que la régulation peut aussi être un processus dynamique, fondé sur la coopération plutôt que sur le contrôle ?", "target": null, "flags": [], "stats": {"prompt_tokens": 2528, "completion_tokens": 281, "seconds": 11.7, "tok_per_s": 24.1, "truncated": false}, "retries": 0, "status": "done"}, {"id": 8, "speaker": "arbiter", "kind": "checkpoint", "round": 2, "text": "**Points forts**  \n- **Camp A (Clara Moreau)** : La régulation est nécessaire pour prévenir les risques systémiques liés aux biais algorithmiques et aux discriminations.  \n- **Camp B (Lucien Delacroix)** : Une régulation trop rigide pourrait entraver l’innovation et la liberté d’expression, en favorisant une approche participative et flexible.  \n\n**Vigilance**  \n- **Camp A** : L’exemple du recrutement ou de la justice est invérifiable et non étayé par des données concrètes.  \n- **Camp B** : L’argument sur la co-construction des outils d’évaluation des risques reste vague et non illustré par des initiatives existantes.  \n\n**Question à creuser**  \nQuels mécanismes concrets permettraient de garantir la responsabilité éthique des acteurs privés, sans recourir à une régulation centralisée ?", "target": null, "flags": [], "stats": {"prompt_tokens": 2470, "completion_tokens": 211, "seconds": 9.0, "tok_per_s": 23.6, "truncated": false}, "retries": 0, "status": "done"}, {"id": 9, "speaker": "A", "kind": "rebuttal", "round": 3, "text": "Lucien Delacroix insiste sur la capacité des acteurs privés et associatifs à intégrer des principes éthiques par des mécanismes collaboratifs, comme s’il suffisait d’un simple accord volontaire pour assurer une justice algorithmique. Cet argument repose sur une hypothèse optimiste : que la coopération spontanée serait suffisante pour encadrer un outil technologique dont les risques sont systémiques et structurels. Or, dans l’absence de contraintes juridiques ou d’obligations claires, cette coopération reste soumise à la volonté des acteurs économiques, qui peuvent prioriser leurs intérêts sur les exigences éthiques.\n\nQuels garantis concrets pourraient empêcher que des entreprises, par exemple, continuent à utiliser des modèles génératifs pour reproduire des contenus discriminatoires ou frauduleux, sous prétexte d’un « processus dynamique » ? Sans mécanismes de responsabilité contrôlables et mesurables, la coopération reste un idéal peu opérationnel face aux enjeux réels de justice sociale.", "target": null, "flags": [], "stats": {"prompt_tokens": 2888, "completion_tokens": 257, "seconds": 10.4, "tok_per_s": 24.8, "truncated": false}, "retries": 0, "status": "done"}, {"id": 10, "speaker": "B", "kind": "rebuttal", "round": 3, "text": "Clara Moreau souligne que l’absence de régulation pourrait laisser les acteurs économiques agir selon leurs intérêts, au détriment des exigences éthiques. Cet argument repose sur une vision pessimiste de la capacité des entreprises à s’engager dans une démarche responsable sans contrainte extérieure. Or, il sous-estime la force des dynamiques de co-construction et de responsabilité partagée, qui ne dépendent pas uniquement d’un encadrement juridique rigide.\n\nUn mécanisme concret pour garantir la responsabilité éthique sans régulation centralisée pourrait reposer sur un système de certification volontaire, géré par des entités indépendantes et reconnues par le secteur. Ces certifications, basées sur des critères transparents et révisables, pourraient être adoptées par les entreprises comme un levier de crédibilité et d’attractivité. Parallèlement, une communauté d’experts, d’ONG et de citoyens pourrait participer à l’évaluation continue des modèles génératifs, en proposant des corrections ou des améliorations. Quelle garantie Clara Moreau propose-t-elle pour que ce type de mécanisme ne soit pas contourné ou détourné par les intérêts économiques ?", "target": null, "flags": [], "stats": {"prompt_tokens": 2912, "completion_tokens": 293, "seconds": 10.9, "tok_per_s": 26.8, "truncated": false}, "retries": 0, "status": "done"}, {"id": 11, "speaker": "A", "kind": "rebuttal", "round": 4, "text": "Lucien Delacroix propose un système de certification volontaire géré par des entités indépendantes comme un mécanisme alternatif à la régulation centralisée, suggérant qu’il suffirait d’un simple dispositif de crédibilité pour assurer une responsabilité éthique. Cet argument repose sur l’illusion que les entreprises, par intérêt commercial ou pression sociale, se conformeraient spontanément à des normes extérieures, sans que ces normes soient contraignantes ou sanctionnables. Or, dans un contexte de concurrence économique intense, la volonté de conformité reste fragiles face à la logique de profit et de rapidité.\n\nQuel garant existe pour empêcher une entreprise de choisir, parmi plusieurs certifications, celle qui est la moins exigeante ou la plus laxiste ? Sans contraintes juridiques ou des sanctions claires en cas de non-respect, un système de certification volontaire risque de devenir un outil de greenwashing, permettant aux acteurs économiques de se présenter comme éthiques sans être réellement soumis à des exigences rigoureuses. Quelle garantie concrète, Lucien Delacroix, assure que ce type de mécanisme ne sera pas détourné en une simple publicité sans véritable impact sur l’usage responsable de l’IA ?", "target": null, "flags": [], "stats": {"prompt_tokens": 2918, "completion_tokens": 296, "seconds": 12.4, "tok_per_s": 23.9, "truncated": false}, "retries": 0, "status": "done"}, {"id": 12, "speaker": "B", "kind": "rebuttal", "round": 4, "text": "Clara Moreau affirme que, sans contraintes juridiques, les entreprises pourraient choisir des certifications laxistes, réduisant ainsi ces dispositifs à un simple outil de greenwashing. Cet argument repose sur une hypothèse pessimiste selon laquelle les acteurs économiques agiraient uniquement en fonction de leur intérêt immédiat, sans jamais tenir compte d’une norme collective ou d’une exigence éthique extérieure. Il néglige cependant que la réputation, la confiance des consommateurs et l’attractivité des marchés dépendent désormais de la transparence et de la responsabilité éthique — éléments qui incitent les entreprises à adopter des certifications rigoureuses, même sans obligation légale.\n\nQuelle garantie concrète propose-t-elle pour que ces certificats ne soient pas simplement des outils de communication, alors que les consommateurs et les utilisateurs finaux n’ont aucun moyen de vérifier leur conformité ? Si la régulation centralisée est la seule solution acceptable à ses yeux, quels mécanismes permettraient de concilier cette exigence avec la nécessaire flexibilité et l’expérimentation que l’innovation technologique exige ?", "target": null, "flags": [], "stats": {"prompt_tokens": 2926, "completion_tokens": 283, "seconds": 11.4, "tok_per_s": 24.9, "truncated": false}, "retries": 0, "status": "done"}, {"id": 13, "speaker": "B", "kind": "closing", "round": 4, "text": "La liberté d’innovation et d’expression doit primer dans l’émergence de l’IA générative, car c’est à travers l’expérimentation et la diversité des usages que ses bénéfices économiques, culturels et sociaux peuvent pleinement s’exprimer. Je concède que certains risques méritent une attention vigilante, mais ils ne justifient pas une régulation prématurée ou centralisée, qui pourrait étouffer la créativité et freiner la croissance. L’enjeu décisif réside dans la capacité à concilier responsabilité et liberté : des mécanismes flexibles, fondés sur la transparence, la coopération et l’évaluation continue, permettront d’encadrer les risques sans entraver l’innovation. L’histoire des technologies a montré que la régulation excessive peut retarder des avancées majeures, au détriment des individus et de la société.", "target": null, "flags": [], "stats": {"prompt_tokens": 2684, "completion_tokens": 215, "seconds": 9.0, "tok_per_s": 23.9, "truncated": false}, "retries": 0, "status": "done"}, {"id": 14, "speaker": "A", "kind": "closing", "round": 4, "text": "La régulation de l’IA générative est nécessaire pour protéger les droits fondamentaux, assurer la transparence et prévenir les risques discriminatoires ou frauduleux. Sans encadrement juridique clair, les mécanismes volontaires, bien que souhaitables, restent vulnérables à l’exploitation par les intérêts économiques. Je concède que la régulation excessive peut entraver l’innovation, mais une approche équilibrée est possible : des cadres légaux flexibles, associant normes claires, responsabilité partagée et suivi indépendant, pourraient encadrer les usages tout en laissant place à l’expérimentation. L’enjeu décisif réside dans la capacité de garantir que les bénéfices de l’IA générative soient distribués de manière juste, sans compromettre les valeurs démocratiques et les droits des individus. C’est cette justice sociale qui doit guider la régulation, non une logique purement économique ou technologique.", "target": null, "flags": [], "stats": {"prompt_tokens": 2626, "completion_tokens": 241, "seconds": 9.9, "tok_per_s": 24.3, "truncated": false}, "retries": 0, "status": "done"}, {"id": 15, "speaker": "arbiter", "kind": "synthesis", "round": 4, "text": "## L'enjeu en une phrase  \nLa régulation de l’IA générative doit-elle prioriser la protection des droits et la transparence, ou favoriser l’innovation et la liberté d’expression ?\n\n## Meilleurs arguments — Clara Moreau  \n**1. Les acteurs économiques peuvent prioriser leurs intérêts sur les exigences éthiques sans contraintes**  \n*Pourquoi il est solide* : Ce point s’appuie sur des observations empiriques, comme la tendance des entreprises à agir en fonction de leur rentabilité, ce qui peut entraver l’adoption d’une éthique rigoureuse.  \n*Limite principale* : Il suppose une absence totale de volonté d’auto-régulation ou de responsabilité sociale de la part des acteurs économiques, sans tenir compte des initiatives existantes (comme les chartes éthiques de certains géants technologiques).\n\n**2. Un système de certification volontaire est insuffisant sans contraintes juridiques**  \n*Pourquoi il est solide* : Ce point souligne un risque concret : les certifications peuvent être détournées en outils de greenwashing, sans mécanismes de vérification indépendante ou de sanctions.  \n*Limite principale* : Il ne propose pas de solutions alternatives à la régulation, ce qui peut limiter l’ouverture à des modèles hybrides.\n\n**3. La régulation est nécessaire pour protéger les droits fondamentaux**  \n*Pourquoi il est solide* : Cet argument repose sur des enjeux clairs et urgents, comme la reproduction de contenus discriminatoires ou frauduleux, qui touchent directement aux droits des individus.  \n*Limite principale* : Il peut être perçu comme un appel à une régulation excessive, sans préciser comment concilier protection et innovation.\n\n## Meilleurs arguments — Lucien Delacroix  \n**1. La régulation centralisée n’est pas nécessaire pour assurer l’éthique**  \n*Pourquoi il est solide* : Cet argument s’appuie sur des exemples de co-construction éthique, comme les initiatives de certification volontaire ou les normes partagées par le secteur.  \n*Limite principale* : Il sous-estime la capacité des acteurs économiques à agir uniquement en fonction de leur intérêt immédiat, sans contrainte extérieure.\n\n**2. La liberté d’innovation doit primer pour favoriser les bénéfices de l’IA générative**  \n*Pourquoi il est solide* : Cet argument s’appuie sur des constats historiques, comme le fait que la régulation excessive a souvent freiné l’innovation technologique.  \n*Limite principale* : Il ne propose pas de mécanismes concrets pour encadrer les risques éthiques sans entraver l’expérimentation.\n\n**3. Des mécanismes flexibles basés sur la transparence peuvent encadrer les risques**  \n*Pourquoi il est solide* : Cet argument suggère une approche équilibrée, combinant responsabilité partagée et innovation, ce qui peut être pertinent dans un contexte technologique en évolution rapide.  \n*Limite principale* : Il reste vague sur la manière concrète de mettre en œuvre ces mécanismes sans dépendre d’un encadrement juridique.\n\n## Sophismes et faiblesses repérés  \n| Camp | Passage (citation courte) | Problème | Gravité |\n|------|--------------------------|----------|---------|\n| Clara Moreau | « Sans contraintes juridiques, les entreprises pourraient choisir des certifications laxistes » ⚠ *citation non retrouvée mot pour mot* | Faiblesse : ne propose pas de solutions alternatives à la régulation | Moyenne |\n| Lucien Delacroix | « La réputation et la confiance des consommateurs incitent les entreprises à adopter des certifications rigoureuses » | Faiblesse : ne prend pas en compte les cas où l’intérêt économique prime sur la responsabilité éthique | Moyenne |\n| Clara Moreau | « La régulation est nécessaire pour protéger les droits fondamentaux » | Faiblesse : ne précise pas comment concilier protection et innovation | Moyenne |\n| Lucien Delacroix | « L’histoire des technologies a montré que la régulation excessive peut retarder des avancées majeures » | Faiblesse : généralisation hâtive, sans preuve historique spécifique | Moyenne |\n\n## Points d'accord implicites  \nLes deux camps reconnaissent l’importance de la transparence et de la responsabilité éthique. Ils s’accordent également sur le fait que la régulation excessive pourrait nuire à l’innovation, et que les mécanismes de certification ou d’évaluation indépendante peuvent jouer un rôle dans l’encadrement des risques.\n\n## Désaccords de fond  \n**1. Nécessité de la régulation juridique vs. approche flexible** (désaccord factuel) :  \n*Pour trancher*, il faudrait des études empiriques sur l’efficacité des mécanismes non réglementaires pour encadrer les risques éthiques, et des données sur l’impact de la régulation sur l’innovation.\n\n**2. Priorité à la protection des droits vs. liberté d’innovation** (désaccord de valeurs) :  \n*Pour trancher*, il faudrait un consensus sociétal sur ce que doit prioriser la régulation : la justice sociale ou la croissance technologique.\n\n## Synthèse équilibrée  \nCe débat souligne les tensions entre protection des droits et liberté d’innovation dans le domaine de l’IA générative. Clara Moreau insiste sur la nécessité d’un encadrement juridique pour prévenir les risques discriminatoires, frauduleux ou violents, et garantir une utilisation responsable. Elle souligne les limites des mécanismes volontaires, comme les certifications, sans proposer de solutions alternatives à la régulation. Lucien Delacroix, en revanche, défend une approche plus flexible, fondée sur la responsabilité partagée, la transparence et l’évaluation continue par des acteurs indépendants. Il met en garde contre les risques d’une régulation prématurée ou centralisée, qui pourrait entraver l’innovation et la créativité. Les deux camps reconnaissent l’importance de l’éthique, mais divergent sur la manière de la concilier avec les enjeux technologiques et économiques.\n\n## Pour aller plus loin  \n- **Quels mécanismes concrets permettraient de garantir la conformité des certifications sans régulation centralisée ?**  \n- **Comment mesurer l’impact de la régulation sur l’innovation, et comment éviter les freins inutiles ?**  \n- **Quelles expériences internationales pourraient inspirer un modèle équilibré entre innovation et responsabilité ?**  \nCes questions pourraient orienter les positions des deux camps vers une approche plus nuancée, combinant régulation ciblée et flexibilité.", "target": null, "flags": [{"code": "unverified_quotes", "label": "1 citation(s) non retrouvée(s)", "detail": "L'arbitre a cité des passages absents du débat (paraphrase ou invention).", "level": "warn", "blocking": false}], "stats": {"prompt_tokens": 3168, "completion_tokens": 1609, "seconds": 57.3, "tok_per_s": 28.1, "truncated": false}, "retries": 0, "status": "done"}], "memory": {"summary": "Clara Moreau : arguments clés — l’IA générative soulève des enjeux éthiques et sociaux majeurs, notamment la reproduction de contenus discriminatoires, offensants ou frauduleux ; une régulation est nécessaire pour encadrer ces risques, assurer une utilisation responsable, garantir la transparence et protéger les données personnelles. Objections soulevées — la position néglige les conséquences potentiellement dommageables de l’absence de contrôle, notamment en matière de discrimination ou de manipulation. Concessions explicites — aucune.\n\nLucien Delacroix : arguments clés — les risques liés à l’IA générative ne sont pas intrinsèquement technologiques, mais dépendent de son utilisation et de son encadrement ; une régulation prématurée pourrait limiter l’innovation et entraver la liberté d’expression, essentielle à la créativité et à la critique sociale ; il préconise des cadres flexibles favorisant l’expérimentation, la transparence et l’éthique par des normes partagées. Objections soulevées — aucune mentionnée. Concessions explicites — aucune.\n\nModérateur et arbitre : questions posées et remarques — qui doit contrôler le respect des règles ou des engagements : un régulateur public, des auditeurs indépendants ou les entreprises elles-mêmes ?\n\nPoints ouverts : il reste à voir si une régulation peut concilier innovation et contrôle, et si des cadres flexibles peuvent suffire à encadrer les risques éthiques et sociaux de l’IA générative.", "summarized_count": 9, "raw_window": 5, "keep_last_turns": 4, "ledger": {"A": ["Les acteurs économiques peuvent prioriser leurs intérêts sur les exigences éthiques sans contraintes", "La coopération spontanée n'est pas suffisante pour garantir une justice algorithmique", "Un système de certification volontaire est insuffisant sans contraintes juridiques", "Les entreprises pourraient choisir des certifications laxistes pour éviter les exigences rigoureuses", "Sans sanctions, le mécanisme risque de devenir un outil de greenwashing", "La régulation est nécessaire pour protéger les droits fondamentaux", "Des cadres légaux flexibles peuvent encadrer l'IA sans freiner l'innovation", "La justice sociale doit guider la régulation de l'IA générative"], "B": ["Une communauté d’experts et de citoyens pourrait évaluer les modèles génératifs", "La régulation centralisée n’est pas nécessaire pour assurer l’éthique", "La réputation et la confiance des consommateurs incitent les entreprises à adopter des certifications rigoureuses", "Les certificats peuvent avoir un impact réel sans régulation légale", "La régulation centralisée limite l'innovation technologique", "La liberté d’innovation doit primer pour favoriser les bénéfices de l’IA générative", "Une régulation prématurée pourrait freiner la créativité et la croissance", "Des mécanismes flexibles basés sur la transparence peuvent encadrer les risques"]}, "fallacies": [], "dubious_facts": [], "compressions": 8, "last_prompt_tokens": 3168}, "status": {"seq": 5127, "phase": "done", "phase_label": "Terminé", "activity": "Débat terminé — synthèse disponible.", "round": 4, "rounds": 4, "mode": "auto", "paused": false, "waiting_for": null, "verdict": false, "finish_requested": false, "queued": [], "num_ctx": 8192, "last_prompt_tokens": 3168, "running": false, "error": null, "exports": {}}});</script>
+</body>
+</html>

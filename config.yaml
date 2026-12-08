@@ -1,0 +1,87 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  DebatBot — configuration
+#  Toutes les valeurs "debate", "personas" et "arbiter" sont modifiables depuis
+#  l'interface web au lancement d'un débat ; ce fichier fixe les valeurs par défaut.
+# ─────────────────────────────────────────────────────────────────────────────
+
+llm:
+  host: http://localhost:11434
+  model: qwen3:14b            # débatteurs + générateur de positions
+  arbiter_model: null         # null = même modèle (évite un rechargement VRAM entre agents)
+  num_ctx: 8192               # 8192 tient à 100 % sur GPU 12 Go avec qwen3:14b Q4_K_M
+  think: false                # mode "thinking" Qwen3 pour les débatteurs (très lent, peu utile ici)
+  arbiter_think: false        # true = synthèse plus réfléchie, mais 2 à 4x plus lente
+  keep_alive: 30m             # garde le modèle chargé entre deux débats
+  temperature:
+    positions: 0.7
+    debater: 0.75
+    arbiter: 0.3
+    analyst: 0.1              # vérifications / résumés : quasi déterministe
+  max_tokens:                 # plafonds de génération (num_predict)
+    positions: 1200
+    turn: 700
+    checkpoint: 450
+    synthesis: 2600
+    summary: 600
+    analysis: 450
+
+debate:
+  language: français
+  rounds: 4                   # 1 tour = une intervention de A puis de B (3 à 6 conseillé)
+  first_speaker: A
+  closing_statements: true    # courte conclusion de chaque camp avant la synthèse
+  turn_words: 220             # longueur cible d'une intervention
+  mode: auto                  # auto | step (pause après chaque intervention, bouton "Suivant")
+  review_positions: false     # true = pause après génération des positions (valider / régénérer)
+  verdict: false              # true = l'arbitre tranche explicitement à la fin
+
+personas:
+  tone: academique            # clé de la section "tones", appliquée aux deux camps
+  tone_a: null                # surcharge éventuelle pour le camp A
+  tone_b: null                # surcharge éventuelle pour le camp B
+
+tones:
+  academique: >-
+    Registre académique : vocabulaire précis, raisonnement structuré, distinctions conceptuelles,
+    prudence sur les faits, références à des cadres théoriques connus plutôt qu'à des chiffres.
+  informel: >-
+    Registre informel et vivant, comme une discussion entre amis cultivés : phrases courtes,
+    exemples concrets du quotidien, un peu d'humour, mais arguments toujours solides.
+  journalistique: >-
+    Registre de tribune de presse : clair, percutant, orienté vers les conséquences concrètes
+    pour les citoyens, formules marquantes sans caricature.
+  socratique: >-
+    Registre socratique : procède volontiers par questions qui mettent l'adversaire face à ses
+    présupposés, puis tire les conséquences de ses réponses probables.
+  polemique: >-
+    Registre polémique mais courtois : combatif, n'hésite pas à pointer les contradictions
+    de l'adversaire avec vigueur, sans jamais d'attaque personnelle.
+
+arbiter:
+  checkpoint_every: 2         # point d'étape de l'arbitre tous les N tours (0 = désactivé)
+
+context:
+  keep_last_turns: 4          # interventions gardées mot pour mot ; les plus anciennes sont résumées
+  summary_words: 320          # taille cible du résumé progressif
+  ledger_max_claims: 8        # arguments mémorisés par camp dans le registre
+  chars_per_token: 3.2        # estimation prudente pour le français (sert au budget de contexte)
+
+guards:
+  enabled: true
+  llm_check: true             # contrôle LLM après chaque intervention (hors-sujet, réponse à l'adversaire)
+  min_on_topic: 6             # score de pertinence minimal (/10) avant régénération
+  max_retries: 1              # régénérations autorisées par intervention
+  min_words: 50
+  repetition_threshold: 0.35  # recouvrement de trigrammes avec une intervention précédente du même camp
+  fallacy_flagrant_only: true # true = seuls les sophismes jugés « flagrants » par l'analyste sont signalés
+  opening_check: true         # régénère une intervention qui commence avec la même formule qu'une précédente
+
+output:
+  export_dir: exports
+  auto_export: [markdown, html]   # écrits automatiquement à la fin (ou à l'arrêt) du débat
+
+web:
+  host: 127.0.0.1             # rester en local : l'accès distant passe par `tailscale serve` (HTTPS, tailnet uniquement)
+  port: 8787
+  open_browser: true
+  public_url: https://mon-pc.tailnet-xxxx.ts.net:8787   # adresse sur le tailnet (iPhone, autres appareils)
